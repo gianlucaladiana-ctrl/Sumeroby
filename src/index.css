@@ -114,6 +114,23 @@
   background-size: 32px 32px;
 }
 
+/* Crisp carved-in-stone engraving effect for the player's name on the final tablet */
+.carved-stone-name {
+  color: #2c1807;
+  letter-spacing: 0.09em;
+  text-shadow:
+    -1px -1px 0 rgba(20, 10, 2, 0.72),
+    0 -1px 1px rgba(20, 10, 2, 0.55),
+    1px 1px 0 rgba(255, 240, 206, 0.9),
+    0 2px 1px rgba(255, 232, 184, 0.65);
+  -webkit-font-smoothing: antialiased;
+}
+
+.carved-stone-label {
+  color: #4f3112;
+  text-shadow: 0 1px 0 rgba(255, 240, 206, 0.65);
+}
+
 @media print {
   header,
   footer,
@@ -122,10 +139,14 @@
   }
   body {
     background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   #printable-tablet {
     box-shadow: none !important;
     max-width: 100% !important;
     margin: 0 auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

@@ -49,7 +49,7 @@ export default function App() {
   // Stop background music cleanly on unmount
   useEffect(() => {
     return () => {
-      stopAdventureMusic();
+      stopAdventureMusic(true);
     };
   }, []);
 
@@ -58,7 +58,7 @@ export default function App() {
       stopAdventureMusic();
       setMusicPlaying(false);
     } else {
-      const ok = startAdventureMusic();
+      const ok = startAdventureMusic(() => setMusicPlaying(false));
       setMusicPlaying(ok);
     }
   };
