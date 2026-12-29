@@ -125,6 +125,18 @@
   letter-spacing: 0.08em;
 }
 
+.stone-carved-subtle {
+  color: #4d3217;
+  text-shadow:
+    -0.5px -0.5px 0 rgba(36, 20, 6, 0.4),
+    0.5px 1px 0 rgba(255, 242, 212, 0.85);
+}
+
+.stone-carved-divider {
+  border-top: 1px solid rgba(77, 50, 23, 0.42);
+  border-bottom: 1px solid rgba(255, 242, 212, 0.65);
+}
+
 @media print {
   header,
   footer,

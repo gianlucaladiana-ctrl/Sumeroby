@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { Award, CheckCircle2, Printer, RotateCcw } from 'lucide-react';
 import { GameProgress, RoomData } from '../types/game';
 import { RobyAvatar } from './BabylonIllustrations';
@@ -21,12 +21,6 @@ function formatDuration(seconds: number): string {
   return `${mins} min ${String(secs).padStart(2, '0')} s`;
 }
 
-function getCarvedNameSizeClass(name: string): string {
-  if (name.length <= 8) return 'text-4xl sm:text-6xl md:text-7xl';
-  if (name.length <= 16) return 'text-2xl sm:text-4xl md:text-5xl';
-  return 'text-xl sm:text-3xl md:text-4xl';
-}
-
 export const VictoryScreen: React.FC<VictoryScreenProps> = ({
   rooms,
   progress,
@@ -36,6 +30,66 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
   onReviewNotebook,
 }) => {
   const displayName = progress.playerName.trim() || 'Roby';
+  const nameBoxRef = useRef<HTMLDivElement | null>(null);
+  const nameTextRef = useRef<HTMLHeadingElement | null>(null);
+
+  useLayoutEffect(() => {
+    const fitName = () => {
+      const container = nameBoxRef.current;
+      const textEl = nameTextRef.current;
+      if (!container || !textEl) return;
+
+      const style = window.getComputedStyle(container);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const maxWidth = Math.max(0, container.clientWidth - padX);
+      const boxHeight = container.clientHeight;
+      if (maxWidth <= 0 || boxHeight <= 0) return;
+
+      const maxPx = Math.min(68, Math.max(18, Math.floor(boxHeight * 0.68)));
+      const minPx = 10;
+
+      textEl.style.fontSize = `${maxPx}px`;
+      const naturalWidth = textEl.scrollWidth;
+
+      let targetPx = maxPx;
+      if (naturalWidth > maxWidth && naturalWidth > 0) {
+        targetPx = Math.max(minPx, Math.floor(maxPx * (maxWidth / naturalWidth) * 0.96));
+        textEl.style.fontSize = `${targetPx}px`;
+        while (textEl.scrollWidth > maxWidth && targetPx > minPx) {
+          targetPx -= 1;
+          textEl.style.fontSize = `${targetPx}px`;
+        }
+      }
+    };
+
+    fitName();
+
+    const container = nameBoxRef.current;
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && container
+        ? new ResizeObserver(() => fitName())
+        : null;
+    if (resizeObserver && container) {
+      resizeObserver.observe(container);
+    }
+
+    let cancelled = false;
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) fitName();
+      });
+    }
+
+    window.addEventListener('beforeprint', fitName);
+    window.addEventListener('afterprint', fitName);
+
+    return () => {
+      cancelled = true;
+      resizeObserver?.disconnect();
+      window.removeEventListener('beforeprint', fitName);
+      window.removeEventListener('afterprint', fitName);
+    };
+  }, [displayName]);
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 animate-fade-up">
@@ -52,11 +106,11 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
         </h1>
       </div>
 
-      {/* ANCIENT MESOPOTAMIAN STONE TABLET — ONLY THE CARVED PLAYER NAME */}
+      {/* ANCIENT MESOPOTAMIAN STONE TABLET — CARVED NAME (SINGLE LINE) + 4 STATS */}
       <section
         id="printable-tablet"
         className="relative mx-auto w-full max-w-3xl aspect-[4/3] rounded-2xl overflow-hidden border-2 border-[#b88218] shadow-xl bg-[#d6b37d]"
-        aria-label={`Antica tavoletta di pietra scolpita con il nome ${displayName}`}
+        aria-label={`Antica tavoletta di pietra scolpita con il nome ${displayName} e i risultati finali`}
       >
         <img
           src={TABLET_BG_SRC}
@@ -65,13 +119,59 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
           className="absolute inset-0 w-full h-full object-cover"
         />
 
-        {/* Carved Player Name centered cleanly inside the smooth inner stone panel */}
-        <div className="absolute inset-x-[23%] inset-y-[28%] flex items-center justify-center text-center px-3 sm:px-5">
-          <h2
-            className={`font-display font-bold uppercase leading-[1.15] break-words max-w-full select-text stone-carved-text ${getCarvedNameSizeClass(displayName)}`}
+        {/* Inner smooth stone panel */}
+        <div className="absolute inset-x-[22%] inset-y-[26%] flex flex-col items-center justify-between text-center px-2 sm:px-4 py-1 sm:py-2">
+          {/* Single-line auto-fitted carved player name */}
+          <div
+            ref={nameBoxRef}
+            className="w-full flex-1 flex items-center justify-center overflow-hidden px-1 min-h-0"
           >
-            {displayName}
-          </h2>
+            <h2
+              ref={nameTextRef}
+              className="font-display font-bold uppercase whitespace-nowrap shrink-0 leading-none select-text stone-carved-text"
+            >
+              {displayName}
+            </h2>
+          </div>
+
+          {/* Subtle engraved divider */}
+          <div className="w-4/5 stone-carved-divider my-1 sm:my-2" aria-hidden="true" />
+
+          {/* 4 Carved Metrics */}
+          <div className="w-full grid grid-cols-2 gap-x-2 sm:gap-x-6 gap-y-1.5 sm:gap-y-2.5 pb-1 sm:pb-2">
+            <div>
+              <p className="text-[8px] sm:text-xs font-semibold uppercase tracking-[0.06em] stone-carved-subtle">
+                Risposte esatte
+              </p>
+              <p className="font-mono text-sm sm:text-2xl font-bold tabular-nums leading-tight stone-carved-subtle">
+                {progress.correctAnswers}
+              </p>
+            </div>
+            <div>
+              <p className="text-[8px] sm:text-xs font-semibold uppercase tracking-[0.06em] stone-carved-subtle">
+                Errori
+              </p>
+              <p className="font-mono text-sm sm:text-2xl font-bold tabular-nums leading-tight stone-carved-subtle">
+                {progress.mistakes}
+              </p>
+            </div>
+            <div>
+              <p className="text-[8px] sm:text-xs font-semibold uppercase tracking-[0.06em] stone-carved-subtle">
+                Tempo utilizzato
+              </p>
+              <p className="font-mono text-[11px] sm:text-lg font-bold tabular-nums leading-tight whitespace-nowrap stone-carved-subtle">
+                {formatDuration(progress.elapsedSeconds)}
+              </p>
+            </div>
+            <div>
+              <p className="text-[8px] sm:text-xs font-semibold uppercase tracking-[0.06em] stone-carved-subtle">
+                Indizi usati
+              </p>
+              <p className="font-mono text-sm sm:text-2xl font-bold tabular-nums leading-tight stone-carved-subtle">
+                {progress.hintsUsed}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -123,43 +223,14 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
             roundedClass="rounded-2xl"
             className="border-2 border-[#b88218]"
           />
-          <div className="rounded-2xl bg-[#e6f4ec] border border-[#12613b]/25 p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-2">
-              <p className="inline-flex items-center gap-1.5 text-sm font-bold text-[#12613b]">
-                <CheckCircle2 className="w-4 h-4" />
-                Impresa completata
-              </p>
-              <p className="text-xs sm:text-sm text-[#1c2430] leading-relaxed">
-                Tutte le <strong>{rooms.length} stanze</strong> sui Sumeri e sui Babilonesi sono state esplorate con successo!
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-3 border-t border-[#12613b]/20 text-xs">
-              <div>
-                <p className="text-[#525b66]">Risposte esatte</p>
-                <p className="font-mono text-base font-bold text-[#12613b] tabular-nums">
-                  {progress.correctAnswers}
-                </p>
-              </div>
-              <div>
-                <p className="text-[#525b66]">Errori</p>
-                <p className="font-mono text-base font-bold text-[#8c231b] tabular-nums">
-                  {progress.mistakes}
-                </p>
-              </div>
-              <div>
-                <p className="text-[#525b66]">Tempo</p>
-                <p className="font-mono text-sm font-bold text-[#0e2847] tabular-nums">
-                  {formatDuration(progress.elapsedSeconds)}
-                </p>
-              </div>
-              <div>
-                <p className="text-[#525b66]">Indizi usati</p>
-                <p className="font-mono text-sm font-bold text-[#0e2847] tabular-nums">
-                  {progress.hintsUsed}
-                </p>
-              </div>
-            </div>
+          <div className="rounded-2xl bg-[#e6f4ec] border border-[#12613b]/25 p-5 flex flex-col justify-center gap-3">
+            <p className="inline-flex items-center gap-1.5 text-sm font-bold text-[#12613b]">
+              <CheckCircle2 className="w-4 h-4" />
+              Impresa completata
+            </p>
+            <p className="text-xs sm:text-sm text-[#1c2430] leading-relaxed">
+              Tutte le <strong>{rooms.length} stanze</strong> sui Sumeri e sui Babilonesi sono state esplorate con successo!
+            </p>
           </div>
         </div>
 
