@@ -1,7 +1,6 @@
 import React from 'react';
 import { Award, CheckCircle2, Printer, RotateCcw } from 'lucide-react';
 import { GameProgress, RoomData } from '../types/game';
-import { SECRET_CODE } from '../data/rooms';
 import { RobyAvatar } from './BabylonIllustrations';
 import { playClick } from '../utils/sound';
 
@@ -20,6 +19,12 @@ function formatDuration(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins} min ${String(secs).padStart(2, '0')} s`;
+}
+
+function getCarvedNameSizeClass(name: string): string {
+  if (name.length <= 8) return 'text-4xl sm:text-6xl md:text-7xl';
+  if (name.length <= 16) return 'text-2xl sm:text-4xl md:text-5xl';
+  return 'text-xl sm:text-3xl md:text-4xl';
 }
 
 export const VictoryScreen: React.FC<VictoryScreenProps> = ({
@@ -47,78 +52,26 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
         </h1>
       </div>
 
-      {/* ANCIENT MESOPOTAMIAN CLAY TABLET DIPLOMA */}
+      {/* ANCIENT MESOPOTAMIAN STONE TABLET — ONLY THE CARVED PLAYER NAME */}
       <section
         id="printable-tablet"
         className="relative mx-auto w-full max-w-3xl aspect-[4/3] rounded-2xl overflow-hidden border-2 border-[#b88218] shadow-xl bg-[#d6b37d]"
-        aria-label={`Antica tavoletta mesopotamica ufficiale per ${displayName}`}
+        aria-label={`Antica tavoletta di pietra scolpita con il nome ${displayName}`}
       >
         <img
           src={TABLET_BG_SRC}
-          alt="Antica tavoletta mesopotamica di argilla cotta incisa con segni cuneiformi e stelle di Ishtar"
+          alt="Antica tavoletta mesopotamica di pietra incisa con segni cuneiformi e stelle di Ishtar"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover"
         />
 
-        {/* Engraved Diploma Content centered neatly inside the smooth inner clay rectangle */}
-        <div className="absolute inset-x-[21%] inset-y-[24%] flex flex-col items-center justify-between text-center px-2 py-1 sm:py-2 text-[#2a1c0e]">
-          <div className="space-y-0.5 sm:space-y-1">
-            <p className="text-[9px] sm:text-xs font-bold tracking-[0.14em] text-[#5e3d19]">
-              TAVOLETTA UFFICIALE DELLO ZIGGURAT
-            </p>
-            <h2 className="font-display text-base sm:text-2xl md:text-3xl font-bold text-[#1e1207] leading-tight">
-              {displayName}
-            </h2>
-            <p className="text-[10px] sm:text-xs text-[#4a3216] font-medium">
-              Esploratore dei Sumeri e dei Babilonesi
-            </p>
-          </div>
-
-          {/* 4 Inscribed Result Metrics */}
-          <div className="w-full grid grid-cols-2 gap-x-3 gap-y-2 sm:gap-y-3 py-1 sm:py-2 border-y border-[#7d5a2b]/40">
-            <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
-                Risposte esatte
-              </p>
-              <p className="font-mono text-sm sm:text-2xl font-bold text-[#12613b] tabular-nums">
-                {progress.correctAnswers}
-              </p>
-            </div>
-            <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
-                Risposte sbagliate
-              </p>
-              <p className="font-mono text-sm sm:text-2xl font-bold text-[#8c231b] tabular-nums">
-                {progress.mistakes}
-              </p>
-            </div>
-            <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
-                Tempo porta finale
-              </p>
-              <p className="font-mono text-xs sm:text-lg font-bold text-[#1e1207] tabular-nums">
-                {formatDuration(progress.elapsedSeconds)}
-              </p>
-            </div>
-            <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
-                Indizi usati
-              </p>
-              <p className="font-mono text-xs sm:text-lg font-bold text-[#1e1207] tabular-nums">
-                {progress.hintsUsed}
-              </p>
-            </div>
-          </div>
-
-          {/* Unlocked 10-Digit Secret Code */}
-          <div className="space-y-1">
-            <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
-              Codice segreto della Porta di Ishtar
-            </p>
-            <p className="font-mono text-xs sm:text-lg md:text-xl font-bold tracking-[0.18em] text-[#0e2847] tabular-nums">
-              {SECRET_CODE.join(' · ')}
-            </p>
-          </div>
+        {/* Carved Player Name centered cleanly inside the smooth inner stone panel */}
+        <div className="absolute inset-x-[23%] inset-y-[28%] flex items-center justify-center text-center px-3 sm:px-5">
+          <h2
+            className={`font-display font-bold uppercase leading-[1.15] break-words max-w-full select-text stone-carved-text ${getCarvedNameSizeClass(displayName)}`}
+          >
+            {displayName}
+          </h2>
         </div>
       </section>
 
@@ -130,7 +83,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
               htmlFor="victory-player-name"
               className="block text-xs font-semibold text-[#163d69] mb-1"
             >
-              Personalizza il nome inciso sulla tavoletta
+              Personalizza il nome scolpito sulla tavoletta
             </label>
             <input
               id="victory-player-name"
@@ -170,7 +123,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
             roundedClass="rounded-2xl"
             className="border-2 border-[#b88218]"
           />
-          <div className="rounded-2xl bg-[#e6f4ec] border border-[#12613b]/25 p-5 flex flex-col justify-between gap-3">
+          <div className="rounded-2xl bg-[#e6f4ec] border border-[#12613b]/25 p-5 flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <p className="inline-flex items-center gap-1.5 text-sm font-bold text-[#12613b]">
                 <CheckCircle2 className="w-4 h-4" />
@@ -180,9 +133,33 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
                 Tutte le <strong>{rooms.length} stanze</strong> sui Sumeri e sui Babilonesi sono state esplorate con successo!
               </p>
             </div>
-            <p className="text-xs font-mono text-[#12613b] tabular-nums">
-              Cifre trovate: {progress.solvedRoomIds.length} / {rooms.length}
-            </p>
+
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 pt-3 border-t border-[#12613b]/20 text-xs">
+              <div>
+                <p className="text-[#525b66]">Risposte esatte</p>
+                <p className="font-mono text-base font-bold text-[#12613b] tabular-nums">
+                  {progress.correctAnswers}
+                </p>
+              </div>
+              <div>
+                <p className="text-[#525b66]">Errori</p>
+                <p className="font-mono text-base font-bold text-[#8c231b] tabular-nums">
+                  {progress.mistakes}
+                </p>
+              </div>
+              <div>
+                <p className="text-[#525b66]">Tempo</p>
+                <p className="font-mono text-sm font-bold text-[#0e2847] tabular-nums">
+                  {formatDuration(progress.elapsedSeconds)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[#525b66]">Indizi usati</p>
+                <p className="font-mono text-sm font-bold text-[#0e2847] tabular-nums">
+                  {progress.hintsUsed}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 

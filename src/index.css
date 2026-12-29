@@ -114,6 +114,17 @@
   background-size: 32px 32px;
 }
 
+/* Crisp carved-in-stone engraving effect matched to the warm clay tablet */
+.stone-carved-text {
+  color: #4a2f14;
+  text-shadow:
+    -1px -1px 0 rgba(36, 20, 6, 0.55),
+    0 -1.5px 1px rgba(42, 24, 8, 0.45),
+    1px 1.5px 0 rgba(255, 242, 212, 0.92),
+    0 2px 1px rgba(255, 236, 194, 0.72);
+  letter-spacing: 0.08em;
+}
+
 @media print {
   header,
   footer,
@@ -127,5 +138,7 @@
     box-shadow: none !important;
     max-width: 100% !important;
     margin: 0 auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
