@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-alabaster: #f7f3ea;
+  --color-limestone: #ede6d6;
+  --color-hairline: #d8ceb8;
+  --color-basalt: #1c2430;
+  --color-muted-ink: #525b66;
+  --color-lapis: #163d69;
+  --color-lapis-deep: #0e2847;
+  --color-lapis-soft: #e6eef7;
+  --color-gold: #b88218;
+  --color-gold-bright: #e3b24c;
+  --color-gold-soft: #f9f1dc;
+  --color-emerald-ink: #12613b;
+  --color-emerald-soft: #e6f4ec;
+  --color-terracotta: #a6261d;
+  --color-terracotta-soft: #fbeae8;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-alabaster);
+    color: var(--color-basalt);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-alabaster);
+    color: var(--color-basalt);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img {
+    image-orientation: from-image;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gentle tactile feedback animations using compositor properties only */
+@keyframes shake-gentle {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-shake {
+  animation: shake-gentle 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-fade-up {
+  animation: fade-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake,
+  .animate-fade-up {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle Mesopotamian stepped frieze divider */
+.babylon-frieze {
+  height: 8px;
+  background-image: linear-gradient(
+      90deg,
+      #163d69 0 16px,
+      #b88218 16px 20px,
+      #163d69 20px 28px,
+      #ede6d6 28px 32px
+    );
+  background-size: 32px 8px;
+}
+
+/* Subtle architectural grid backdrop for dark chamber hero */
+.lapis-mosaic-bg {
+  background-color: #0e2847;
+  background-image:
+    linear-gradient(rgba(227, 178, 76, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(227, 178, 76, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  #printable-tablet {
+    box-shadow: none !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+}
