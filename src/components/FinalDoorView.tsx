@@ -136,7 +136,7 @@ export const FinalDoorView: React.FC<FinalDoorViewProps> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-5 lg:grid-cols-10 gap-2 sm:gap-2.5">
+          <div className="grid grid-cols-5 gap-2 sm:gap-3.5 max-w-2xl mx-auto">
             {rooms.map((room, i) => {
               const isSolved = progress.solvedRoomIds.includes(room.id);
               const isMismatch = wrongPositions.includes(i);
