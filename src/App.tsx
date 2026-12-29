@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Music, Volume2, VolumeX } from 'lucide-react';
 import { ROOMS } from './data/rooms';
 import { AppScreen, GameProgress, INITIAL_PROGRESS } from './types/game';
@@ -13,6 +13,7 @@ import {
   playClick,
   startAdventureMusic,
   stopAdventureMusic,
+  subscribeAdventureMusicState,
 } from './utils/sound';
 
 const STORAGE_KEY = 'roby_ziggurat_escape_v2';
@@ -43,23 +44,53 @@ export default function App() {
   const [activeRoomId, setActiveRoomId] = useState<number>(1);
   const [muted, setMuted] = useState<boolean>(false);
   const [musicPlaying, setMusicPlaying] = useState<boolean>(false);
+  const musicUserInteractedRef = useRef<boolean>(false);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
 
-  // Stop background music cleanly on unmount
+  // Sync playback state and start looping soundtrack automatically (or on first interaction if blocked)
   useEffect(() => {
+    const unsubscribe = subscribeAdventureMusicState(setMusicPlaying);
+    let active = true;
+
+    const unlockOnGesture = (event: Event) => {
+      if (!active || musicUserInteractedRef.current) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-music-toggle]')) {
+        return;
+      }
+      void startAdventureMusic().then((started) => {
+        if (started) {
+          removeGestureListeners();
+        }
+      });
+    };
+
+    const removeGestureListeners = () => {
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+    };
+
+    void startAdventureMusic().then((started) => {
+      if (!active || started || musicUserInteractedRef.current) return;
+      window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+      window.addEventListener('keydown', unlockOnGesture);
+    });
+
     return () => {
+      active = false;
+      removeGestureListeners();
+      unsubscribe();
       stopAdventureMusic();
     };
   }, []);
 
   const handleToggleMusic = () => {
+    musicUserInteractedRef.current = true;
     if (musicPlaying) {
       stopAdventureMusic();
-      setMusicPlaying(false);
     } else {
-      const ok = startAdventureMusic();
-      setMusicPlaying(ok);
+      void startAdventureMusic();
     }
   };
 
@@ -300,6 +331,7 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              data-music-toggle
               onClick={handleToggleMusic}
               aria-pressed={musicPlaying}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#163d69] ${
