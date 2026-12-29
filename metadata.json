@@ -2,5 +2,7 @@
   "name": "Lo Ziggurat di Roby",
   "description": "Escape room educativa per la quarta elementare sui Babilonesi e la Mesopotamia: aiuta Roby a risolvere enigmi, collegamenti e ordinamenti per scoprire il codice segreto e uscire dallo Ziggurat.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

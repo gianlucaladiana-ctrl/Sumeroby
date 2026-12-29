@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, CheckCircle2, Printer, RotateCcw } from 'lucide-react';
 import { GameProgress, RoomData } from '../types/game';
+import { SECRET_CODE } from '../data/rooms';
 import { RobyAvatar } from './BabylonIllustrations';
 import { playClick } from '../utils/sound';
 
@@ -60,68 +61,63 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
         />
 
         {/* Engraved Diploma Content centered neatly inside the smooth inner clay rectangle */}
-        <div className="absolute inset-x-[20%] inset-y-[23%] flex flex-col items-center justify-between text-center px-2 py-1 sm:py-2 text-[#2a1c0e]">
+        <div className="absolute inset-x-[21%] inset-y-[24%] flex flex-col items-center justify-between text-center px-2 py-1 sm:py-2 text-[#2a1c0e]">
           <div className="space-y-0.5 sm:space-y-1">
-            <p className="text-[9px] sm:text-xs font-bold tracking-[0.16em] carved-stone-label">
+            <p className="text-[9px] sm:text-xs font-bold tracking-[0.14em] text-[#5e3d19]">
               TAVOLETTA UFFICIALE DELLO ZIGGURAT
             </p>
-            <p className="text-[10px] sm:text-xs text-[#4a3216] font-semibold">
+            <h2 className="font-display text-base sm:text-2xl md:text-3xl font-bold text-[#1e1207] leading-tight">
+              {displayName}
+            </h2>
+            <p className="text-[10px] sm:text-xs text-[#4a3216] font-medium">
               Esploratore dei Sumeri e dei Babilonesi
             </p>
           </div>
 
           {/* 4 Inscribed Result Metrics */}
-          <div className="w-full grid grid-cols-2 gap-x-3 gap-y-2 sm:gap-y-2.5 py-1.5 sm:py-2.5 border-y border-[#6e4c21]/45">
+          <div className="w-full grid grid-cols-2 gap-x-3 gap-y-2 sm:gap-y-3 py-1 sm:py-2 border-y border-[#7d5a2b]/40">
             <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold carved-stone-label">
+              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
                 Risposte esatte
               </p>
-              <p className="font-mono text-sm sm:text-2xl font-bold text-[#125534] tabular-nums drop-shadow-[0_1px_0_rgba(255,240,206,0.55)]">
+              <p className="font-mono text-sm sm:text-2xl font-bold text-[#12613b] tabular-nums">
                 {progress.correctAnswers}
               </p>
             </div>
             <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold carved-stone-label">
+              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
                 Risposte sbagliate
               </p>
-              <p className="font-mono text-sm sm:text-2xl font-bold text-[#7d1f18] tabular-nums drop-shadow-[0_1px_0_rgba(255,240,206,0.55)]">
+              <p className="font-mono text-sm sm:text-2xl font-bold text-[#8c231b] tabular-nums">
                 {progress.mistakes}
               </p>
             </div>
             <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold carved-stone-label">
+              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
                 Tempo porta finale
               </p>
-              <p className="font-mono text-xs sm:text-lg font-bold text-[#261607] tabular-nums drop-shadow-[0_1px_0_rgba(255,240,206,0.55)]">
+              <p className="font-mono text-xs sm:text-lg font-bold text-[#1e1207] tabular-nums">
                 {formatDuration(progress.elapsedSeconds)}
               </p>
             </div>
             <div>
-              <p className="text-[9px] sm:text-[11px] font-semibold carved-stone-label">
+              <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
                 Indizi usati
               </p>
-              <p className="font-mono text-xs sm:text-lg font-bold text-[#261607] tabular-nums drop-shadow-[0_1px_0_rgba(255,240,206,0.55)]">
+              <p className="font-mono text-xs sm:text-lg font-bold text-[#1e1207] tabular-nums">
                 {progress.hintsUsed}
               </p>
             </div>
           </div>
 
-          {/* Large, Crisp Stone-Carved Player Name (replaces the 10-digit code) */}
-          <div className="w-full pt-0.5 sm:pt-1 space-y-0.5">
-            <p className="text-[8px] sm:text-[10px] font-bold tracking-[0.2em] uppercase carved-stone-label">
-              Nome inciso nella pietra
+          {/* Unlocked 10-Digit Secret Code */}
+          <div className="space-y-1">
+            <p className="text-[9px] sm:text-[11px] font-semibold text-[#5e3d19]">
+              Codice segreto della Porta di Ishtar
             </p>
-            <h2
-              className={`font-display font-black uppercase leading-none carved-stone-name break-words ${
-                displayName.length > 16
-                  ? 'text-lg sm:text-2xl md:text-3xl'
-                  : displayName.length > 10
-                    ? 'text-xl sm:text-3xl md:text-[2.35rem]'
-                    : 'text-2xl sm:text-4xl md:text-[2.9rem]'
-              }`}
-            >
-              {displayName}
-            </h2>
+            <p className="font-mono text-xs sm:text-lg md:text-xl font-bold tracking-[0.18em] text-[#0e2847] tabular-nums">
+              {SECRET_CODE.join(' · ')}
+            </p>
           </div>
         </div>
       </section>
