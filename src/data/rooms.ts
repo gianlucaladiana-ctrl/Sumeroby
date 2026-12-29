@@ -650,6 +650,20 @@ export const ROOMS: RoomData[] = [
             explanation:
               'Ottimo! Sotto Nabucodonosor II (VI secolo a.C.) Babilonia era ammirata in tutto il mondo antico.',
           },
+          {
+            id: 'r7-q3',
+            prompt: 'A quale nazione attuale corrisponde l’antica Babilonia?',
+            options: [
+              { id: 'a', text: 'Polonia' },
+              { id: 'b', text: 'Egitto' },
+              { id: 'c', text: 'Iraq' },
+              { id: 'd', text: 'Arabia Saudita' },
+            ],
+            correctOptionId: 'c',
+            hint: 'È l’unico Paese al mondo il cui nome finisce con quella lettera!',
+            explanation:
+              'Eccellente! L’antica Babilonia corrisponde all’attuale Iraq. Più precisamente, le rovine della città si trovano lungo l’Eufrate, vicino alla moderna Al Hillah, a circa 80 km a sud di Baghdad.',
+          },
         ],
       },
       {
